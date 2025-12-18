@@ -23,12 +23,37 @@ class CreateTodo extends ConsumerStatefulWidget {
 class _CreateTodoState extends ConsumerState<CreateTodo> {
   final _formKey = GlobalKey<FormState>();
   late String title;
+  // =========================
+  // DATA FORM deskripsi task
+  late String description; 
+  // =========================
+
   late bool remindMe;
+
+  // =========================
+  // NEW: simpan jam deadline
+  TimeOfDay? selectedTime;
+  // =========================
 
   @override
   void initState() {
-    remindMe = widget.isEdit ? widget.todo!.isReminder : false;
     title = widget.isEdit ? widget.todo!.title : '';
+
+    // =========================
+    // INIT DATA (CREATE / EDIT)
+    description = widget.isEdit ? widget.todo!.description ?? '' : '';
+    // =========================
+
+    remindMe = widget.isEdit ? widget.todo!.isReminder : false;
+
+    // =========================
+    // NEW: isi jam saat EDIT
+    if (widget.isEdit && widget.todo!.todoDate != null) {
+      final date = widget.todo!.todoDate!.toLocal();
+      selectedTime = TimeOfDay(hour: date.hour, minute: date.minute);
+    }
+    // =========================
+
     super.initState();
   }
 
@@ -79,6 +104,56 @@ class _CreateTodoState extends ConsumerState<CreateTodo> {
                           return null;
                         },
                       ))),
+
+                      // =========================
+                      // INPUT DESKRIPSI TASK
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 18.w),
+                        child: TextFormField(
+                          initialValue: description,
+                          maxLines: 3,
+                          style: GoogleFonts.lora(fontSize: 16.sp),
+                          decoration: InputDecoration(
+                            hintText: 'Description (optional)',
+                            filled: true,
+                            fillColor: Theme.of(context)
+                                .colorScheme
+                                .surface
+                                .withAlpha(80),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                          onChanged: (value) => description = value,
+                        ),
+                      ),
+                      Gap(20.h),
+                      // =========================
+
+                  // =========================
+                  // NEW: pilih JAM deadline
+                  ListTile(
+                    contentPadding: EdgeInsets.symmetric(horizontal: 18.w),
+                    leading: const Icon(Icons.access_time),
+                    title: Text(
+                      selectedTime == null
+                          ? 'Set deadline time'
+                          : 'Deadline: ${selectedTime!.format(context)}',
+                    ),
+                    onTap: () async {
+                      final time = await showTimePicker(
+                        context: context,
+                        initialTime: selectedTime ?? TimeOfDay.now(),
+                      );
+                      if (time != null) {
+                        setState(() => selectedTime = time);
+                      }
+                    },
+                  ),
+                  // =========================
+
+
               SwitchListTile(
                 value: remindMe,
                 contentPadding: EdgeInsets.symmetric(horizontal: 18.w),
@@ -113,14 +188,44 @@ class _CreateTodoState extends ConsumerState<CreateTodo> {
     );
   }
 
+// =========================
+  // NEW: gabungkan tanggal + jam
+  DateTime _combineDateAndTime(DateTime date, TimeOfDay time) {
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    ).toUtc();
+  }
+  // =========================
+
   void _handleSave() {
     if (_formKey.currentState!.validate()) {
       final crudTodo = ref.read(todoListProvider.notifier);
       final notificationService = ref.read(notificationServiceProvider);
 
+      // =========================
+      // NEW: deadline final
+      final deadline = selectedTime != null
+          ? _combineDateAndTime(
+              widget.isEdit
+                  ? widget.todo!.todoDate!.toLocal()
+                  : widget.selectedDay!,
+              selectedTime!,
+            )
+          : (widget.isEdit
+              ? widget.todo!.todoDate!
+              : widget.selectedDay!.toUtc());
+      // =========================
+
       if (widget.isEdit) {
         final todo = widget.todo!
           ..title = title
+          //---NEW-----
+          ..description = description
+          //----------
           ..isReminder = remindMe;
         crudTodo.updateTaskItemToServer(todo);
 
@@ -132,6 +237,9 @@ class _CreateTodoState extends ConsumerState<CreateTodo> {
             todoDate: widget.selectedDay!.toUtc(),
             createdAt: DateTime.now().toUtc(),
             title: title,
+            //--------NEW------------
+            description: description,
+            //-----------------------
             isReminder: remindMe,
             isDone: false);
         crudTodo.putTaskItemsToServer(todo);

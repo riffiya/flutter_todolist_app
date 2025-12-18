@@ -6,6 +6,12 @@ part 'todo.g.dart';
 class Todo {
   //used to store document id from firestore
   String? id;
+
+  // =========================
+  // INIT DATA (CREATE / EDIT)
+  String? description;
+   // =========================
+
   DateTime todoDate;
   DateTime createdAt;
   String title;
@@ -18,6 +24,9 @@ class Todo {
     required this.todoDate,
     required this.createdAt,
     required this.title,
+    //-------NEW-------
+    this.description,
+    //-----------------
     required this.isReminder,
     required this.isDone,
     this.notificationId,
@@ -33,4 +42,6 @@ class Todo {
   String toString() {
     return 'Todo{title: $title}';
   }
+
+
 }

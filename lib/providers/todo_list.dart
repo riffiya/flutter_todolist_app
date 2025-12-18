@@ -67,34 +67,64 @@ class TodoList extends _$TodoList {
     }
   }
 
+  // List<Todo> _processSnapshot(QuerySnapshot<Map<String, dynamic>> snapshot) {
+  //   return snapshot.docs.map((doc) {
+  //     Todo todo = Todo.fromJson(doc.data());
+  //     todo.id = doc.reference.id;
+  //     final localDate = todo.todoDate.toLocal();
+  //     final dateKey = DateTime(localDate.year, localDate.month, localDate.day);
+  //     todo.todoDate = dateKey;
+  //     return todo;
+  //   }).toList();
+  // }
+
   List<Todo> _processSnapshot(QuerySnapshot<Map<String, dynamic>> snapshot) {
-    return snapshot.docs.map((doc) {
-      Todo todo = Todo.fromJson(doc.data());
-      todo.id = doc.reference.id;
-      final localDate = todo.todoDate.toLocal();
-      final dateKey = DateTime(localDate.year, localDate.month, localDate.day);
-      todo.todoDate = dateKey;
-      return todo;
-    }).toList();
-  }
+  return snapshot.docs.map((doc) {
+    Todo todo = Todo.fromJson(doc.data());
+    todo.id = doc.reference.id;
+    return todo; // jangan ubah todoDate di sini
+  }).toList();
+}
+
+
+  // Map<DateTime, List<Todo>> _createMapFromTodos(List<Todo> list) {
+  //   list.sort((a, b) {
+  //     if (!a.isDone && b.isDone) {
+  //       return 1;
+  //     } else if (a.isDone && !b.isDone) {
+  //       return -1;
+  //     }
+  //     return a.createdAt.compareTo(b.createdAt);
+  //   });
+  //   final Map<DateTime, List<Todo>> map = {};
+  //   for (var element in list) {
+  //     if (map.containsKey(element.todoDate)) {
+  //       map[element.todoDate]!.add(element);
+  //     } else {
+  //       map[element.todoDate] = [element];
+  //     }
+  //   }
+  //   return map;
+  // }
 
   Map<DateTime, List<Todo>> _createMapFromTodos(List<Todo> list) {
-    list.sort((a, b) {
-      if (!a.isDone && b.isDone) {
-        return 1;
-      } else if (a.isDone && !b.isDone) {
-        return -1;
-      }
-      return a.createdAt.compareTo(b.createdAt);
-    });
-    final Map<DateTime, List<Todo>> map = {};
-    for (var element in list) {
-      if (map.containsKey(element.todoDate)) {
-        map[element.todoDate]!.add(element);
-      } else {
-        map[element.todoDate] = [element];
-      }
+  list.sort((a, b) {
+    if (!a.isDone && b.isDone) return 1;
+    if (a.isDone && !b.isDone) return -1;
+    return a.createdAt.compareTo(b.createdAt);
+  });
+
+  final Map<DateTime, List<Todo>> map = {};
+  for (var todo in list) {
+    final dateKey = DateTime(todo.todoDate.year, todo.todoDate.month, todo.todoDate.day);
+    if (map.containsKey(dateKey)) {
+      map[dateKey]!.add(todo);
+    } else {
+      map[dateKey] = [todo];
     }
-    return map;
   }
+  return map;
+}
+
+
 }

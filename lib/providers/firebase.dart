@@ -11,3 +11,5 @@ FirebaseFirestore firestore(Ref<FirebaseFirestore> ref) =>
 
 @riverpod
 FirebaseAuth auth(Ref<FirebaseAuth> ref) => FirebaseAuth.instance;
+
+

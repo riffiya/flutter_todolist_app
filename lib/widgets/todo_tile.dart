@@ -6,6 +6,12 @@ import 'package:todo_app/models/todo.dart';
 import 'package:todo_app/providers/todo_list.dart';
 import 'package:todo_app/widgets/create_todo.dart';
 
+//NEW 1
+//import button detail dan edit
+import 'package:todo_app/pages/todo_detail_page.dart';
+import 'package:todo_app/pages/todo_edit_page.dart';
+
+
 class TodoTile extends ConsumerWidget {
   final Todo todo;
 
@@ -18,6 +24,7 @@ class TodoTile extends ConsumerWidget {
       key: ValueKey(todo.id),
       child: Slidable(
         key: ValueKey(todo.id),
+        //slide kiri
         startActionPane: ActionPane(
             extentRatio: 0.35,
             motion: const ScrollMotion(),
@@ -32,6 +39,7 @@ class TodoTile extends ConsumerWidget {
                 label: 'Do tomorrow',
               )
             ]),
+        //slide kanan
         endActionPane: ActionPane(
           extentRatio: 0.35,
           motion: const ScrollMotion(),
@@ -54,23 +62,55 @@ class TodoTile extends ConsumerWidget {
             elevation: 2.0,
             borderRadius: BorderRadius.circular(12),
             surfaceTintColor: Theme.of(context).colorScheme.primary,
+
             child: ListTile(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
-              onLongPress: () {
-                showDialog(
-                  useSafeArea: false,
-                  context: context,
-                  builder: (BuildContext context) {
-                    return CreateTodo(
-                      isEdit: true,
-                      todo: todo,
-                    );
-                  },
+
+              // =========================
+              //NEW Navigasi
+              // TAP → DETAIL
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => TodoDetailPage(todo: todo),
+                  ),
                 );
               },
-              onTap: () => _updateDoneStatus(ref),
+
+                
+                //NEW
+               // LONG PRESS → EDIT
+              // (sebelumnya dialog CreateTodo)
+              onLongPress: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => TodoEditPage(todo: todo),
+                  ),
+                );
+              },
+              // =========================
+
+        
+              // KODE LAMA
+              // onLongPress: () {
+              //   showDialog(
+              //     useSafeArea: false,
+              //     context: context,
+              //     builder: (BuildContext context) {
+              //       return CreateTodo(
+              //         isEdit: true,
+              //         todo: todo,
+              //       );
+              //     },
+              //   );
+              // },
+
+              
+              //onTap: () => _updateDoneStatus(ref), //KODE LAMA
               title: Text(
                 todo.title,
                 style: TextStyle(
@@ -83,9 +123,51 @@ class TodoTile extends ConsumerWidget {
                 visualDensity: VisualDensity.comfortable,
                 onChanged: (_) => _updateDoneStatus(ref),
               ),
-              trailing: todo.isReminder
-                  ? const Icon(Icons.notifications_active)
-                  : null,
+              // trailing: todo.isReminder
+              //     ? const Icon(Icons.notifications_active)
+              //     : null,
+
+              // =========================
+              //NEW - TOMBOL DETAIL DAN READ
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+
+                  // ikon reminder (jika ada)
+                  if (todo.isReminder)
+                    const Icon(Icons.notifications_active),
+
+                  // tombol DETAIL (READ)
+                  IconButton(
+                    icon: const Icon(Icons.visibility),
+                    tooltip: 'Detail',
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => TodoDetailPage(todo: todo),
+                        ),
+                      );
+                    },
+                  ),
+
+                  // tombol EDIT (UPDATE)
+                  IconButton(
+                    icon: const Icon(Icons.edit),
+                    tooltip: 'Edit',
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => TodoEditPage(todo: todo),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+              // =========================
+
             )),
       ),
     );

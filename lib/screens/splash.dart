@@ -33,7 +33,7 @@ class SplashScreen extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.only(bottom: 64.h),
                 child: Text(
-                  'Todo App',
+                  'NantiDulu',
                   style: Theme.of(context).textTheme.titleLarge!.copyWith(
                         color: Colors.white,
                       ),
